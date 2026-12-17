@@ -72,3 +72,36 @@ pub fn align_row(plan : Drift, width : Int, row : Array[String]) -> Array[String
     _ => None
   }
 }
+
+///|
+pub(all) enum BatchResult {
+  Ready(Array[Array[String]])
+  HeaderError(Drift)
+  WidthError(Int, Int, Int)
+} derive(Eq)
+
+///|
+/// Validate all widths before copying. Data rows are numbered from one.
+pub fn align_batch(
+  expected : Array[String],
+  actual : Array[String],
+  rows : Array[Array[String]],
+) -> BatchResult {
+  let plan = compare_headers(expected, actual)
+  match plan {
+    Aligned | Reorder(_) => ()
+    _ => return HeaderError(plan)
+  }
+  let width = expected.length()
+  for i, row in rows {
+    if row.length() != width {
+      return WidthError(i + 1, width, row.length())
+    }
+  }
+  // Only compare_headers can supply this mapping; callers cannot mutate it.
+  match plan {
+    Aligned => Ready(rows.map(fn(row) { row.copy() }))
+    Reorder(order) => Ready(rows.map(fn(row) { order.map(fn(j) { row[j] }) }))
+    _ => HeaderError(plan)
+  }
+}

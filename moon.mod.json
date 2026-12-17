@@ -2,5 +2,6 @@
   "name": "jjj376035-prog/csv-lens-mbt",
   "version": "0.1.0",
   "license": "MIT",
-  "description": "Detect column changes and realign parsed CSV rows without coercion."
+  "description": "Detect column changes and realign parsed CSV rows without coercion.",
+  "exclude": ["tools", "node_modules"]
 }
